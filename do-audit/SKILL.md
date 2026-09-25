@@ -8,7 +8,7 @@ argument-hint: "[audit-name|area]"
 # DigitalOcean Audit
 
 > Destructive ops need operator approval. Reads are always safe.
-> Auth: `doctl` is pre-authenticated. See `/do-ops` for auth contexts.
+> Auth: before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call. Bare `doctl` falls back to the starred context, which may belong to another project. See `/do-ops`.
 
 **This skill never writes to DigitalOcean.** It runs `list` and `get`, writes files under `.do/`,
 and proposes fixes as text. It does not apply them, not even something as safe as deleting an
@@ -17,16 +17,16 @@ that owns the resource.
 
 ## 1. Resolve scope, then stop if it is ambiguous
 
-The audit covers exactly what is assigned to one project. An unset `DO_CONTEXT` silently resolves
-to whichever context is starred, which may be another customer's account.
+The audit covers exactly what is assigned to one project. An unset `DIGITALOCEAN_CONTEXT` silently
+resolves to whichever context is starred, which may be another customer's account. Both values come
+from the project's `.claude/settings.json`; see `/do-ops`.
 
 ```bash
-[ -f .env ] && . ./.env
-: "${DO_CONTEXT:?unset — ask the operator which DO account to audit}"
+: "${DIGITALOCEAN_CONTEXT:?unset — ask the operator which context to audit}"
 : "${DO_PROJECT:?unset — ask the operator which project to audit}"
 
-doctl account get --context "$DO_CONTEXT" --format Email,Team
-doctl projects list --context "$DO_CONTEXT" --format UUID,Name,IsDefault
+doctl account get --context "$DIGITALOCEAN_CONTEXT" --format Email,Team
+doctl projects list --context "$DIGITALOCEAN_CONTEXT" --format UUID,Name,IsDefault
 ```
 
 Print the account email, team, and project name and confirm they are what the operator expects
@@ -48,7 +48,7 @@ existing `.do/.gitignore` alone; it belongs to `doctl apps dev config`.
 ## 3. Build the inventory once
 
 ```bash
-./inventory.py "$DO_PROJECT" "$OUT" "$DO_CONTEXT"    # relative to this skill's directory
+./inventory.py "$DO_PROJECT" "$OUT" "$DIGITALOCEAN_CONTEXT"    # relative to this skill's directory
 ```
 
 This writes `$OUT/inventory.json` and `$OUT/prices.json` and prints a resource count. It is the
@@ -92,10 +92,11 @@ script could not resolve lands in `inventory.gaps` and must be reported, not sil
 
 ## 4. Dispatch six subagents in parallel
 
-One per playbook, all at once. Each subagent gets this instruction, with `<area>` substituted:
+One per playbook, all at once. Each subagent gets this instruction, with `<area>` and the context
+confirmed in step 1 substituted:
 
 > Read `playbooks/<area>.md` in this skill's directory. Run only the commands the playbook names,
-> all read-only. Write your findings to `$OUT/raw/<area>.jsonl`, one JSON object per line, and your
+> all read-only, and pass `--context <context>` on every `doctl` call. Write your findings to `$OUT/raw/<area>.jsonl`, one JSON object per line, and your
 > reasoning and evidence to `$OUT/raw/<area>.md`. Do not touch any other file. Do not run a command
 > that creates, updates, deletes, or starts anything.
 >

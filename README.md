@@ -62,13 +62,13 @@ the constraints, and which skills to lean on, and the skills supply the actual c
 
 | File | Does |
 |---|---|
-| `project-setup.md` | Run once per repo. Pick the account and project, write them to `.env`. |
+| `project-setup.md` | Run once per repo. Pick the account and project, write them to `.claude/settings.json`. |
 | `droplet-docker.md` | A $6/mo droplet running a Docker Compose stack. |
 | `app-platform.md` | Deploy a repo to App Platform from a validated spec. |
 | `static-site.md` | Static files to Spaces with the CDN in front. |
 | `deployment-check.md` | Read-only health check of an existing deployment. One line when clean. |
 
-Start with `project-setup.md`. The rest assume `DO_CONTEXT` and `DO_PROJECT` already exist.
+Start with `project-setup.md`. The rest assume `DIGITALOCEAN_CONTEXT` and `DO_PROJECT` already exist.
 
 ## What it assumes
 
@@ -83,11 +83,18 @@ the environment is yours to pick. direnv, a secrets manager, and CI all already
 export them. Absent that, the skills fall back to `~/.env` with a guarded
 `[ -n "$DO_SPACES_KEY" ] || source ~/.env`, so an existing export always wins.
 
-Per-project settings are separate and optional, and live in the project's own `.env` rather than `~/.env`,
-since one machine works across accounts. `DO_CONTEXT` names the auth context to deploy to, `DO_PROJECT` the
-project new resources belong to, `DO_APP_REPO` the `owner/repo` for App Platform. When they are absent the
-skills tell the agent to ask rather than guess, because an unset context silently resolves to whichever
-account was last switched to.
+Per-project settings are separate and live in the project's `.claude/settings.json` under `env`, since one
+machine works across accounts:
+
+```json
+{"env": {"DIGITALOCEAN_CONTEXT": "<context>", "DO_PROJECT": "<project>", "DO_APP_REPO": "<owner/repo>"}}
+```
+
+`DIGITALOCEAN_CONTEXT` names the doctl auth context to deploy to, and doctl reads it natively. `DO_PROJECT` is
+the project new resources belong to, `DO_APP_REPO` the `owner/repo` for App Platform. Every skill confirms the
+context before its first `doctl` call. When it is absent the agent asks rather than guesses, because an unset
+context silently resolves to whichever account was last switched to. Create each context once, in your own
+terminal, with `doctl auth init --context <name>`.
 
 Spaces object operations need an S3 client, usually the `aws` CLI. That isn't a choice
 we made. DigitalOcean's v2 API has no object endpoints at all, so `doctl spaces` can

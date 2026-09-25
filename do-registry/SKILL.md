@@ -8,7 +8,7 @@ argument-hint: "[list|tags|delete|gc]"
 # Container Registry
 
 > Destructive ops need operator approval. Reads are always safe.
-> Auth: `doctl` is pre-authenticated. See `/do-ops` for auth contexts.
+> Auth: before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call. Bare `doctl` falls back to the starred context, which may belong to another project. See `/do-ops`.
 
 Stay in the singular `doctl registry` tree unless the account holds more than one registry; see the
 separate-trees gotcha below.

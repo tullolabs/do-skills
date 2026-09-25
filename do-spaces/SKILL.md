@@ -8,7 +8,7 @@ argument-hint: "[upload|list|delete|flush] [path]"
 # Spaces
 
 > Destructive ops (delete, overwrite) need operator approval. Reads are always safe.
-> Auth: the six `DO_SPACES_*` vars must be in the environment. See `/do-ops` for doctl contexts.
+> Auth: the six `DO_SPACES_*` vars must be in the environment. Before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call.
 
 Bucket name, endpoint, and CDN URL are environment-specific, so nothing is hardcoded here. `~/.env` is the
 fallback when those vars are not already exported, which is why every block below starts with the same

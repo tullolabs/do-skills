@@ -8,7 +8,7 @@ argument-hint: "[list|connect|pool|firewall] [cluster]"
 # Databases
 
 > Destructive ops need operator approval. Reads are always safe.
-> Auth: `doctl` is pre-authenticated. See `/do-ops` for auth contexts.
+> Auth: before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call. Bare `doctl` falls back to the starred context, which may belong to another project. See `/do-ops`.
 
 ```bash
 doctl databases list

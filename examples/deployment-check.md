@@ -11,9 +11,8 @@ Check this project's existing DigitalOcean deployment. Read-only, change nothing
   A bogus `--access-token` is not a dry run, doctl ignores it. See the auth
   gotcha in `/do-ops`.
 - Never print a credential value. Reference a secret by name.
-- Read `DO_CONTEXT` and `DO_PROJECT` from this project's `.env`, pass
-  `--context "$DO_CONTEXT"` on every command, and look only at resources
-  assigned to `DO_PROJECT`.
+- Confirm `DIGITALOCEAN_CONTEXT` is set before any doctl call and stop and
+  ask me if it isn't. Look only at resources assigned to `DO_PROJECT`.
 - Use `-o json`. The text columns drop fields the JSON object carries.
 
 Check what is running against what this repo expects, plus:

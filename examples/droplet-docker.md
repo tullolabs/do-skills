@@ -6,8 +6,8 @@ The leanest thing that comfortably runs a Compose stack. $6/mo.
 
 Stand up a droplet running my Docker Compose stack.
 
-- Check `/do-ops` first for which account and context you are pointed at. If `DO_CONTEXT`
-  is not set in this project's `.env`, stop and ask me which account this deploys to.
+- Check `/do-ops` first for which account and context you are pointed at. If
+  `DIGITALOCEAN_CONTEXT` is not set, stop and ask me which account this deploys to.
 - Size `s-1vcpu-1gb`, $6/mo, in the region nearest me. Do not exceed $10/mo.
 - Image `docker-20-04`, created with `/do-droplets`. It ships Docker and Compose already
   installed. The slug says

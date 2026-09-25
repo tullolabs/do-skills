@@ -24,6 +24,8 @@ EXCLUDED = {
     "completion powershell": "shell plumbing, not a DO operation",
     "help": "built-in help",
     "version": "covered by the stale-doctl gotcha in /do-ops",
+    "auth switch": "moves the starred context under every terminal and parallel session; /do-ops forbids it",
+    "auth token": "output is a live credential; /do-audit lists it under never run",
 }
 
 def helptext(path):

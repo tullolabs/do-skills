@@ -8,7 +8,7 @@ argument-hint: "[logs|spec|deploy|restart] [app]"
 # App Platform
 
 > Destructive ops need operator approval. Reads are always safe.
-> Auth: `doctl` is pre-authenticated. See `/do-ops` for auth contexts.
+> Auth: before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call. Bare `doctl` falls back to the starred context, which may belong to another project. See `/do-ops`.
 
 > **Deployment workflow:** App Platform is connected to GitHub. Push to the linked branch and report back immediately. Do **not** poll deployment status, wait for builds, or trigger deploys manually. Push → done.
 
@@ -66,7 +66,7 @@ doctl apps update <id> --spec app.yaml
 
 # Deploy from spec (⚠️ requires approval — only for new apps)
 # A new spec needs the source repo, which nothing on the account can tell you yet.
-# Read DO_APP_REPO from the project's .env, or ask the operator. Never guess it
+# Read $DO_APP_REPO from the environment, or ask the operator. Never guess it
 # from the directory name or the git remote.
 doctl apps create --spec app.yaml
 

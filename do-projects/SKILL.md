@@ -8,7 +8,7 @@ argument-hint: "[list|create|assign|tag]"
 # Projects and Tags
 
 > Destructive ops need operator approval. Reads are always safe.
-> Auth: `doctl` is pre-authenticated. See `/do-ops` for auth contexts.
+> Auth: before the first `doctl` call, confirm the account with `doctl account get --context "${DIGITALOCEAN_CONTEXT:?}" --format Email,Team`. Unset means ask the operator which context this project uses, then pass `--context <name>` on every call. Bare `doctl` falls back to the starred context, which may belong to another project. See `/do-ops`.
 
 ### Projects
 
@@ -69,7 +69,7 @@ doctl compute tag delete web    # (⚠️ requires approval — also untags ever
 
 ## Gotchas
 
-**Nothing lands in the right project on its own.** `apps create`, `compute droplet create`, and `databases create` take no project flag, so every new resource goes to whichever project holds the default flag. Check with `doctl projects list --format Name,IsDefault`. Assignment is a second step, `doctl projects resources assign <project-id> --resource=<urn>`, and an agent that was never told the target project will not take it. Record the target as `DO_PROJECT` in the project's `.env`, or ask the operator before creating anything.
+**Nothing lands in the right project on its own.** `apps create`, `compute droplet create`, and `databases create` take no project flag, so every new resource goes to whichever project holds the default flag. Check with `doctl projects list --format Name,IsDefault`. Assignment is a second step, `doctl projects resources assign <project-id> --resource=<urn>`, and an agent that was never told the target project will not take it. Record the target as `DO_PROJECT` in the project's `.claude/settings.json` env, or ask the operator before creating anything.
 
 **`--is_default` exists on `projects update` only, never on `projects create`.** Create the project first, then run `doctl projects update <project-id> --is_default` to move the flag onto it. `doctl projects list --format ID,Name,IsDefault` shows which project holds it, and `doctl projects get default` resolves to that one.
 

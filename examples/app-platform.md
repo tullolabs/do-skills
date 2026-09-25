@@ -7,7 +7,7 @@ For anything that builds from a Dockerfile or a buildpack and doesn't need a who
 Deploy this repo to DigitalOcean App Platform.
 
 - Confirm the target account with `/do-ops` before anything else.
-- Read `DO_APP_REPO` from this project's `.env` for the source repo. If it's missing, ask
+- Read `DO_APP_REPO` from the environment for the source repo. If it's missing, ask
   me. Do not guess it from the git remote.
 - Generate an app spec, then validate it before applying. `/do-apps` has the command that
   dry-runs a spec without changing anything; run that until it's clean.

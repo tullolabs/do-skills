@@ -29,21 +29,29 @@ only safe way to learn what a command does.
 ## Placeholders and environment variables
 
 `<angle-brackets>` mean look this up at runtime: `<droplet-id>`, `<vpc-id>`, `<cluster-id>`. `$VARS` are
-reserved for values that genuinely live in the environment, and there are only seven, `DO_TOKEN` plus the six
-`DO_SPACES_*`. Never invent a new one. A reader has to be able to tell "run a list command to find this" from
+reserved for values that genuinely live in the environment, and there are only ten: `DO_TOKEN` and the six
+`DO_SPACES_*` from `~/.env`, plus `DIGITALOCEAN_CONTEXT`, `DO_PROJECT`, and `DO_APP_REPO` from the project's
+settings. Never invent a new one. A reader has to be able to tell "run a list command to find this" from
 "this is already set" without guessing, and the validator does not check placeholders, so nothing but this
 rule is keeping them straight.
 
 Two different files, and conflating them causes real damage. `~/.env` is machine-wide and holds secrets, the
 six `DO_SPACES_*` values. Read those from the environment first and treat the file as the fallback,
 `[ -n "$DO_SPACES_KEY" ] || source ~/.env`. A bare `source` overwrites what direnv, a secrets manager, or CI
-already exported. `doctl` needs none of it; it authenticates from its own config and ignores the environment.
+already exported. `doctl` needs none of it; it authenticates from its own config and ignores token variables.
 
-The project's own `.env` holds per-project settings, all optional and none of them secret. `DO_CONTEXT` is the
-auth context the project deploys to, `DO_PROJECT` the project new resources get assigned to, `DO_APP_REPO` the
-`owner/repo` for App Platform. These cannot live in `~/.env`, because one machine works on many projects that
-belong to different accounts. When one is missing, ask the operator rather than inferring it from the directory
-name or the git remote, and never fall through to the starred context for a write.
+The project's `.claude/settings.json` holds per-project settings under `env`, none of them secret.
+`DIGITALOCEAN_CONTEXT` is the auth context the project deploys to, `DO_PROJECT` the project new resources get
+assigned to, `DO_APP_REPO` the `owner/repo` for App Platform. These cannot live in `~/.env`, because one machine
+works on many projects that belong to different accounts. They cannot live in a project `.env` either, because
+every agent shell starts fresh and a sourced value is gone by the next command, while Claude Code exports
+settings `env` into all of them. `DIGITALOCEAN_CONTEXT` is doctl's own variable, so bare `doctl` commands in
+skills target it with no `--context` flag.
+
+Every skill checks the context before its first `doctl` call, with the shared `Auth:` line in its blockquote.
+When a value is missing, ask the operator rather than inferring it from the directory name or the git remote,
+and never fall through to the starred context. Never write `doctl auth switch` into a skill. It moves the
+starred context for every terminal and parallel session on the machine.
 
 ## Accuracy rule
 
