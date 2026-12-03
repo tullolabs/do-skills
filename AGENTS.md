@@ -82,15 +82,30 @@ and was silently dropped, along with everything beneath it. That hid 55 commands
 the gate report a confident, wrong 456. If you touch the `leaves()` regex, check the total
 moves in the direction you expect, and spot-check a group's longest-named command by hand.
 
+It happened again with headings. The walker only reads sections whose heading it knows, and
+by 1.177 doctl had added `Managed Agents Runtime Services (M.A.R.S):`, so all 56 `harness-runtime`
+commands vanished from the count with no error. doctl 2.x then renamed every heading to
+uppercase (`COMMANDS`, `USAGE`, `FLAGS`), which made both gates fail on everything. `HEADS`
+now matches either case. When a new doctl adds a top-level heading, add it there, and
+compare the leaf count against a walk that takes every heading.
+
+Gate 1 had three holes of its own, all closed in the 2.x pass. It cut each line at the first
+`>` to drop redirections, which also cut at the first `<placeholder>`, so 326 flags after a
+placeholder were never checked. It matched a flag anywhere in the help, so one named only in
+description prose passed. And it let a removed subcommand through when the parent group
+printed its own help and exited 0, as `doctl gradient list-models` does in 2.x. A passing
+gate is only as good as what it parses, so when you change the parser, plant a known-bad
+flag and confirm it fails.
+
 ## Scope
 
 One skill per product area, named `do-<product>`, each standalone and invocable as
 `/do-<product>`. `do-ops` is the index and owns auth, billing, and cross-cutting gotchas.
 `do-audit` is the one deliberate exception, because auditing cuts across every product and
-splitting it per product would mean fifteen partial reports nobody can total up.
+splitting it per product would mean sixteen partial reports nobody can total up.
 A skill's frontmatter `description` is always resident in every agent's context, whether or
 not any DigitalOcean work happens, so it is the most expensive text in the repo per byte. All
-sixteen together are the budget, currently ~3040 chars. Keep each one 140 to 240 chars.
+seventeen together are the budget, currently ~3350 chars. Keep each one 140 to 240 chars.
 
 A skill may bundle extra files beside its `SKILL.md`, which is how `do-audit` carries its six
 playbooks. Bundled files cost nothing resident: they load only when the skill reads them, and

@@ -71,8 +71,9 @@ doctl apps update <id> --spec app.yaml
 doctl apps create --spec app.yaml
 
 # Trigger re-deploy manually (⚠️ requires approval — rarely needed, prefer git push)
-# Without --update-sources this rebuilds the SAME commit and image.
-doctl apps create-deployment <id> --update-sources
+# create-deployment has no --update-sources, whatever its help text says; that flag is on update and create.
+doctl apps create-deployment <id>
+doctl apps create-deployment <id> --force-rebuild   # (⚠️ requires approval) rebuild even if a previous build is eligible for reuse
 
 # (⚠️ requires approval)
 doctl apps restart <id>
@@ -168,6 +169,8 @@ doctl apps dev config set spec=app.yaml --dev-config /path/to/other-config.yaml
 **App IDs are UUIDs, not names.** Use `doctl apps list` to find the ID before running any app command. `doctl apps logs` is the one subcommand that also takes a name. Everything else rejects a name with `400 invalid uuid`.
 
 **The built-in help example for `update-alert-destinations` names a flag that does not exist.** It prints `--alert-destinations`. Copy it and you get `Error: unknown flag: --alert-destinations`. The real flag is `--app-alert-destinations`.
+
+**`create-deployment --help` tells you to use a flag it does not have.** Its description says to redeploy with the latest source by passing `--update-sources`, but the only flags it registers are `--force-rebuild`, `--wait`, and `--wait-timeout`. `--update-sources` exists on `apps update` and `apps create`, not here.
 
 **`doctl apps tier list` and `doctl apps tier get` are hidden and dead.** They do not appear under `doctl apps tier --help` but still parse, then fail with `410 ... resource retired: the concept of tiers has been retired`. Use `doctl apps tier instance-size list` instead.
 

@@ -69,7 +69,7 @@ doctl compute tag delete web    # (⚠️ requires approval — also untags ever
 
 ## Gotchas
 
-**Nothing lands in the right project on its own.** `apps create`, `compute droplet create`, and `databases create` take no project flag, so every new resource goes to whichever project holds the default flag. Check with `doctl projects list --format Name,IsDefault`. Assignment is a second step, `doctl projects resources assign <project-id> --resource=<urn>`, and an agent that was never told the target project will not take it. Record the target as `DO_PROJECT` in the project's `.claude/settings.json` env, or ask the operator before creating anything.
+**Nothing lands in the right project on its own.** `databases create` and `kubernetes cluster create` take no project flag. `apps create`, `compute droplet create`, `compute load-balancer create`, `compute reserved-ip create`, and `compute vpc-nat-gateway create` take `--project-id`, but only use it when you pass it. Either way, a resource created without one goes to whichever project holds the default flag. Check with `doctl projects list --format Name,IsDefault`. Assignment is a second step, `doctl projects resources assign <project-id> --resource=<urn>`, and an agent that was never told the target project will not take it. Record the target as `DO_PROJECT` in the project's `.claude/settings.json` env, or ask the operator before creating anything.
 
 **`--is_default` exists on `projects update` only, never on `projects create`.** Create the project first, then run `doctl projects update <project-id> --is_default` to move the flag onto it. `doctl projects list --format ID,Name,IsDefault` shows which project holds it, and `doctl projects get default` resolves to that one.
 

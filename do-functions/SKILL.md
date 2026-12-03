@@ -79,7 +79,7 @@ doctl serverless functions invoke sample/hello --param-file path/to/file.json --
 doctl serverless functions invoke sample/hello --no-wait      # (⚠️ requires approval) returns an activation ID instead of a result
 
 doctl serverless activations list
-doctl serverless activations list sample/hello --limit 50     # default 30, max 200
+doctl serverless activations list sample/hello --limit 50     # default 30, max 200; function is a positional, list has no --function despite its help example
 doctl serverless activations get <activation-id>
 # `logs` has no --last, despite doctl's own example using it. --limit defaults to 1 already.
 doctl serverless activations logs --function sample/hello --limit 1

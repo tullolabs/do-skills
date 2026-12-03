@@ -38,7 +38,7 @@ doctl databases delete <id>
 
 Engine slugs: `pg`, `advanced_pg`, `mysql`, `advanced_mysql`, `mongodb`, `kafka`, `opensearch`, `valkey`.
 Use `valkey` for new work. `redis` still reads and manages existing Caching clusters, but DO stopped accepting
-Caching cluster creates on 2025-04-30, so `create --engine redis` fails even though the help still lists it.
+Caching cluster creates on 2025-04-30, so `create --engine redis` fails even though `doctl databases --help` still names Redis.
 `doctl databases options engines` lists what you can actually create.
 
 ### Cluster lifecycle
@@ -96,8 +96,8 @@ doctl databases pool delete <id> <pool-name>                            # (⚠�
 ```
 
 `pool create` requires `--db` and `--size`; omitting `--user` points the pool at the inbound user instead
-of failing. `--mode` takes `session`, `transaction`, or `statement` and defaults to `transaction`, not the
-`session` its help renders.
+of failing. `--mode` takes `session`, `transaction`, or `statement` and defaults to `transaction`. Its help
+prints `--mode session  [default: transaction]`; the `session` there is a sample value, not the default.
 
 ### Firewall rules (trusted sources)
 
@@ -106,7 +106,7 @@ Every rule is a `<type>:<value>` pair. Valid types are `droplet`, `k8s`, `ip_add
 
 ```bash
 doctl databases firewalls append <id> --rule tag:example-tag    # (⚠️ requires approval)
-doctl databases firewalls remove <id> --uuid <rule-uuid>        # (⚠️ requires approval)
+doctl databases firewalls remove <id> --uuid <rule-uuid>        # (⚠️ requires approval) the help example drops --uuid, which is required
 # Comma-separated, and it is --rule singular even when you pass several (⚠️ requires approval — discards every rule not listed)
 doctl databases firewalls replace <id> --rule ip_addr:<ip>,droplet:<droplet-id>,tag:example-tag
 ```

@@ -116,7 +116,7 @@ doctl compute certificate delete <certificate-id>     # (⚠️ requires approva
 # --- IPv4 ---
 doctl compute reserved-ip list --region sgp1      # omit --region to list them all
 doctl compute reserved-ip get 203.0.113.25
-# Create — --region and --droplet-id are mutually exclusive (⚠️ requires approval)
+# Create — --region and --droplet-id are mutually exclusive, though the help's own example passes both (⚠️ requires approval)
 doctl compute reserved-ip create --region sgp1
 doctl compute reserved-ip create --droplet-id 386734086   # (⚠️ requires approval)
 # Attach and detach live under reserved-ip-action (⚠️ requires approval)

@@ -49,7 +49,8 @@ Every write path writes a new version, which is what `doctl secrets list-version
 
 A CSPM scan checks your resources against DigitalOcean's cloud posture rules. Standard rules cover IAM,
 networking, and storage; workload rules cover droplets and managed databases. Findings come back keyed by rule
-ID, each with a severity and a count of affected resources. `--wait` blocks until the scan finishes.
+ID, each with a severity and a count of affected resources. `--wait` blocks until the scan finishes or
+`--wait-timeout` runs out, which defaults to `3m0s` on `scans create`.
 
 ```bash
 doctl security scans list

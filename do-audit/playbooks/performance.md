@@ -28,10 +28,10 @@ report's own shape makes easy to tell.
 | perf-012 | a Kafka topic has one partition | `databases topics list <database-id>` | med |
 | perf-013 | a static site is served from an app rather than Spaces with CDN | `resources.app[].spec` | low |
 
-`perf-007` cannot be answered from `doctl` and is here so you do not go looking. The flag's own help
+`perf-007` cannot be answered from `doctl` and is here so you do not go looking. The flag's full usage
 text reads "This field has been deprecated. You can no longer specify an algorithm for load
-balancers", and `compute load-balancer get --help` does not offer `Algorithm` as a column at all, so
-a live load balancer will never report one. Raise it only if the operator's own Terraform or app spec
+balancers"; doctl 2.x `--help` prints only the first sentence. Whatever a live load balancer reports
+for it describes no routing. Raise it only if the operator's own Terraform or app spec
 still sets it, where it describes routing that is not happening. Otherwise put it in `## Not checked`.
 
 `perf-005` is the one worth chasing first. A database reached over its public hostname pays an extra

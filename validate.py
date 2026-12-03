@@ -6,7 +6,7 @@
 
 Usage:  ./validate.py [path-to-doctl]
 """
-import re, sys, glob, os, subprocess
+import re, sys, glob, os, shlex, subprocess
 from collections import defaultdict
 
 DOCTL = sys.argv[1] if len(sys.argv) > 1 else "doctl"
@@ -50,9 +50,16 @@ def skill_commands():
             s = s.strip().lstrip("$ ")
             if not s.startswith("doctl "):
                 continue
+            # Swap <placeholders> out before cutting at `>` for redirections, or every flag
+            # after the first placeholder on a line goes unchecked.
+            s = re.sub(r"<[a-z0-9][a-z0-9_./:-]*>", "PLACEHOLDER", s)
             s = s.split("|")[0].split(">")[0].strip()
             path, flags, seen = [], [], False
-            for t in s.split()[1:]:
+            try:
+                toks = shlex.split(s)   # quoted values like "npm run build" stay one token
+            except ValueError:
+                toks = s.split()
+            for t in toks[1:]:
                 if t.startswith("-") and len(t) > 1:
                     seen = True
                     flags.append(t.split("=")[0])
@@ -70,23 +77,29 @@ def gate1():
     for k in sorted(paths):
         rc, h = helptext(k)
         help_of[k] = h
-        if rc != 0 or "Usage:" not in h:
+        if rc != 0 or not re.search(r"^(Usage:|USAGE)$", h, re.M):
             bad.append(f"no such command: doctl {k}  ({locs[k][0]})")
             continue
         # cobra accepts an unknown trailing word as a positional and prints the parent's
         # help, so rc==0 does not prove the subcommand exists. Keep the path cobra echoes
         # back; anything we wrote beyond it was swallowed as an argument.
-        m = re.search(r"^Usage:\n\s+doctl\s+(.*)$", h, re.M)
+        m = re.search(r"^(?:Usage:|USAGE)\n\s+doctl\s+(.*)$", h, re.M)
         real_of[k] = [t for t in m.group(1).split()
                       if re.fullmatch(r"[a-z0-9][a-z0-9-]*", t)] if m else k.split()
 
     # Every token cobra itself uses as a path component. A swallowed tail that appears
     # here is a phantom subcommand; one that does not is a literal example value like
-    # `my-registry` or `web`, which is correct usage and must not fail the gate.
+    # `my-registry` or `web`, which is correct usage and must not fail the gate. A tail
+    # swallowed by a command group is always a phantom: groups take no positionals, so
+    # a removed `doctl gradient list-models` prints `doctl gradient` help and exits 0.
     known = {t for r in real_of.values() for t in r}
     for k in sorted(real_of):
-        tail = [t for t in k.split()[len(real_of[k]):] if t in known]
-        if tail:
+        rest = k.split()[len(real_of[k]):]
+        is_group = re.search(r"^(Available Commands:|COMMANDS)$", help_of[k], re.M)
+        # A word the usage line itself lists, like `approve` in <approve|reject|defer>,
+        # is a positional value even when it is also a command name elsewhere.
+        usage = m.group(0) if (m := re.search(r"^(?:Usage:|USAGE)\n.*$", help_of[k], re.M)) else ""
+        if (rest and is_group) or any(t in known and t not in usage for t in rest):
             bad.append(f"not a subcommand: doctl {k}  "
                        f"(real: doctl {' '.join(real_of[k])})  ({locs[k][0]})")
             continue
@@ -102,14 +115,17 @@ def gate1():
 
 def leaves():
     """Walk the whole doctl tree and return every leaf command path."""
-    HEADS = ("Available Commands", "Manage DigitalOcean Resources", "Inference",
-             "Configure doctl", "View Billing", "Additional Commands")
+    # doctl 1.x prints `Available Commands:`, 2.x prints `COMMANDS`; match both, any case.
+    # A heading missing here drops its whole group silently, as M.A.R.S once did.
+    HEADS = ("Available Commands", "Commands", "Manage DigitalOcean Resources", "Inference",
+             "Managed Agents Runtime Services (M.A.R.S)", "Configure doctl", "View Billing",
+             "Additional Commands")
     out = []
     def kids(path):
         _, h = helptext(" ".join(path)) if path else helptext("")
         found = []
         for head in HEADS:
-            for m in re.finditer(rf"^{head}:\n((?:[ \t]+\S.*\n|\n(?=[ \t]+\S))*)", h, re.M):
+            for m in re.finditer(rf"^(?i:{re.escape(head)}):?\n((?:[ \t]+\S.*\n|\n(?=[ \t]+\S))*)", h, re.M):
                 found += re.findall(r"^\s{2,}([a-z0-9][a-z0-9-]*)\s+\S", m.group(1), re.M)
         return sorted(set(found))
     def walk(path):

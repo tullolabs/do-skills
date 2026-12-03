@@ -27,7 +27,7 @@ only the name and role fields.
 | sec-005 | a certificate's `not_after` is within 30 days | `account_wide.certificate[]` | high |
 | sec-006 | a certificate's `state` is not `verified` | `account_wide.certificate[]` | high |
 | sec-007 | a CSPM scan reports a high or critical finding | `doctl security scans latest` | high |
-| sec-008 | a Gradient agent's visibility is `VISIBILITY_PUBLIC` | `genai agent list` | high |
+| sec-008 | a knowledge base reports Is Public as true | `doctl knowledge-base list -o json` | med |
 | sec-009 | an inbound rule allows a database port (5432, 3306, 27017, 6379, 9092, 9200) from `0.0.0.0/0` | `resources.firewall[].inbound_rules` | crit |
 | sec-010 | a database user's role is not the least privilege the app needs | `databases user list <database-id>`, names and roles only | med |
 | sec-011 | an app spec exposes a component with no `health_check` and a wildcard route | `resources.app[].spec` | med |
@@ -63,6 +63,12 @@ before reporting it and drop it if the name is explainable.
 ACLs at all, so every bucket in scope is an unknown. Record one finding per bucket at `med` saying
 its public-read status was not determined, and repeat it in `## Not checked`.
 
+`sec-008` used to check agent visibility. doctl 2.x removed every `gradient agent` command and
+nothing replaced them, so agent visibility cannot be read from the CLI at all. When the account has
+knowledge bases or OpenAI keys, agents are likely in use: name agent visibility in `## Not checked`.
+`knowledge-base list` help lists "Is Public" among its fields but does not say what public exposes,
+so report it at `med` and say that in the finding.
+
 A 403 from `security scans` or from Secrets Manager means the token lacks that scope. That is a
 coverage gap for `## Not checked`, not a finding and not something to retry.
 
@@ -72,7 +78,7 @@ coverage gap for `## Not checked`, not a finding and not something to retry.
 doctl databases firewalls list <database-id>
 doctl databases user list <database-id>
 doctl security scans latest
-doctl genai agent list
+doctl knowledge-base list -o json
 doctl compute firewall get <firewall-id>
 doctl compute load-balancer get <load-balancer-id>
 ```

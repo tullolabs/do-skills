@@ -83,7 +83,7 @@ doctl compute image get <image-id|image-slug>
 # Upload a custom image (⚠️ requires approval)
 doctl compute image create "Example Image" --image-url "https://example.com/image.img" \
   --region sgp1 --image-distribution Ubuntu --tag-names project-name
-# Rename. The required flag is --image-name, not --name.
+# Rename. The required flag is --image-name, not the --name its help example uses.
 doctl compute image update <image-id> --image-name "Example Image Name"
 # Delete (⚠️ requires approval — irreversible)
 doctl compute image delete <image-id>
@@ -136,7 +136,7 @@ doctl nfs snapshot delete --region atl1 --id <snapshot-id>   # (⚠️ requires 
 
 **A volume only attaches to a Droplet in the same region.** There is no cross-region attach and no move; `attach` fails if the Droplet lives elsewhere. To relocate data, run `doctl compute volume snapshot`, then `doctl compute volume create --snapshot <snapshot-id>` in the target region. `image-action transfer` is the equivalent escape hatch for images, and volumes have no counterpart.
 
-**Volume resize is grow-only, caps at 16TiB, and takes a different `--size` format than create.** `volume-action resize --help` states volumes may only be resized upwards, so over-provisioning is permanent until you snapshot into a smaller new volume. `volume create --size` is a string with a unit suffix like `100GiB` and defaults to `4TiB` when omitted; `volume-action resize --size` is a bare integer already read as GiB. Resize grows only the block device, so grow the filesystem inside the Droplet afterward or `df` keeps reporting the old size.
+**Volume resize is grow-only, caps at 16TiB, and takes a different `--size` format than create.** `volume-action resize --help` states volumes may only be resized upwards, so over-provisioning is permanent until you snapshot into a smaller new volume. `volume create --size` is a string with a unit suffix like `100GiB`, listed under `REQUIRED` even though its help also prints `[default: 4TiB]`, so pass it every time; `volume-action resize --size` is a bare integer already read as GiB. Resize grows only the block device, so grow the filesystem inside the Droplet afterward or `df` keeps reporting the old size.
 
 **`doctl compute snapshot` cannot create anything.** The group has only `list`, `get`, and `delete`. Creation lives at `doctl compute volume snapshot <volume-id> --snapshot-name <name>` for volumes and `doctl compute droplet-action snapshot` for Droplets. See `/do-droplets`.
 
