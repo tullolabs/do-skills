@@ -74,8 +74,8 @@ Start with `project-setup.md`. The rest assume `DIGITALOCEAN_CONTEXT` and `DO_PR
 
 ## What it assumes
 
-`doctl` 2.x. The skills are verified against 2.13.0, and 2.12.2 has the same command
-tree. On 1.x the AI commands sit under the old `gradient` paths and the validator fails;
+`doctl` 2.x. The skills are verified against 2.14.0, 2.13.0, and 2.12.2, which share
+the same 661-command tree. On 1.x the AI commands sit under the old `gradient` paths and the validator fails;
 `brew upgrade doctl` fixes it. 2.x also removed Gradient agent management from the CLI
 entirely, so `/do-ai` has no agent commands.
 
